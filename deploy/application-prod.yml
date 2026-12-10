@@ -1,0 +1,89 @@
+# ============================================================================
+# 生产环境配置覆盖（MySQL 8 / Windows Server）
+#
+# 用法：java -jar xinyu-zhi-hu.jar --spring.profiles.active=prod
+#       Windows 服务方式启动时，参数写在服务配置里（见 deploy/install-service.ps1）
+#
+# ⚠️ 这个文件**不含密码**。数据库密码从环境变量 `DB_PASSWORD` 读，
+#    由部署脚本写入系统环境变量（对本机服务可见）。
+#    密码进 git 是这套系统最容易犯、后果最严重的错误之一 ——
+#    心理健康数据库的凭据不该出现在代码库里。
+# ============================================================================
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ⚠️ 与开发环境（application.yml）的差异，逐条说明：
+    #
+    #   characterEncoding=utf8 + connectionCollation=utf8mb4_unicode_ci
+    #     必须显式写。驱动默认会猜客户端字符集，Windows 中文环境下
+    #     可能猜成 GBK —— 中文以 GBK 字节发给 utf8mb4 的库，
+    #     结果是乱码或 "Incorrect string value"。这一项不写不会报错，
+    #     只是数据错了，所以两个环境都要写死。
+    #
+    #   serverTimezone=Asia/Shanghai
+    #     中文版 MySQL 的时区名是本地化的（如 '?D1ú±ê×?ê±??'），
+    #     驱动解析不了会直接启动失败。写死时区同时保证
+    #     java.time 与数据库一致，"复测冷却第 14 天"的边界才不会漂。
+    #
+    #   allowPublicKeyRetrieval=true
+    #     MySQL 8 默认认证插件 caching_sha2_password 在非 SSL 连接下
+    #     需要它，不写会报 "Public Key Retrieval is not allowed"。
+    #
+    #   rewriteBatchedStatements=true
+    #     造数时百万行插入靠它（不开会慢几十倍）。
+    #
+    #   zeroDateTimeBehavior=convertToNull
+    #     MySQL 的 '0000-00-00' 是合法值而 JDBC 映射不了，驱动层兜底成 null。
+    url: jdbc:mysql://localhost:3306/db_xinyu_zhi_hu?characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&zeroDateTimeBehavior=convertToNull&useUnicode=true
+    username: root
+    password: ${DB_PASSWORD}
+    hikari:
+      # ── 连接池按 2 核 4G 收紧 ──
+      # 开发环境是 10/2。MySQL 每个连接约占 1~2MB 内存，
+      # 演示并发是个位数，8 个连接足够，且能把内存还给 InnoDB 缓冲池。
+      maximum-pool-size: 8
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: xinyu-pool
+
+# ── 监听地址 ────────────────────────────────────────────────────────────────
+# ⚠️ 只监听回环，不要监听 0.0.0.0。
+#
+# 默认行为（不配 address）会让 Tomcat 绑到 `::`，也就是**所有网卡的 8080 都开着**。
+# 当前安全组没有放行 8080，所以外面进不来 —— 但那是**单层**防护：
+#  · Windows 防火墙对多数入站端口是"未配置即放行"，不像 Linux 发行版默认拒绝
+#  · 以后若有人为了调试临时开了安全组的 8080，后端会立刻完全暴露，
+#    而且没有任何鉴权之外的屏障
+#
+# 外部流量本来就只该经 `XinyuWeb`（80 端口）的反向代理进来，
+# 后端只需要被同机的代理访问，所以绑回环是零成本的加固。
+server:
+  address: 127.0.0.1
+  port: 8080
+  # Tomcat 在 2 核机器上不需要默认那么多工作线程
+  tomcat:
+    threads:
+      max: 50
+      min-spare: 5
+
+# ── 日志：生产环境降噪 ──────────────────────────────────────────────────────
+# 开发环境 MyBatis-Plus 打了 StdOutImpl（每条 SQL 打到控制台），
+# 生产必须关掉：2 核机器上控制台 IO 是真实开销，而且会把磁盘写满。
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+logging:
+  level:
+    root: WARN
+    com.psy.xinyuzhihu: INFO
+  file:
+    name: C:/xinyu/logs/xinyu-backend.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB

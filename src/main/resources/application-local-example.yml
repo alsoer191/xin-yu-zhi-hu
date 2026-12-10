@@ -1,0 +1,20 @@
+# ============================================================================
+# 本地敏感配置模板 —— 复制成 application-local.yml 后填真实值
+#
+#   cp application-local-example.yml application-local.yml
+#
+# application-local.yml 已写进 .gitignore，不会被提交。
+# 也可以完全不建这个文件，改用环境变量 JWT_SECRET / DEEPSEEK_API_KEY 注入，
+# 两者同时存在时 application-local.yml 优先于环境变量默认值（Spring 覆盖顺序）。
+# ============================================================================
+
+app:
+  jwt:
+    # HS256 要求 ≥ 32 字节，短一个字符 jjwt 0.13 启动后首次签发 token 时抛 WeakKeyException。
+    # 生成方式：openssl rand -base64 48
+    # 下面这串是占位，长度够 32 字节所以不会启动即抛 WeakKeyException，但必须换掉。
+    secret: "change-me-please-generate-your-own-random-secret-48bytes"
+
+  ai:
+    deepseek:
+      api-key: "sk-换成你自己的 DeepSeek API key"

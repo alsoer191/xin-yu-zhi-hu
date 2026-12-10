@@ -1,0 +1,200 @@
+# ============================================================================
+# 心语智护 —— 后端配置
+#
+# 原脚手架是 application.properties（只有一行 spring.application.name），
+# 已删除并改用 yml：本项目的数据源 URL 含 `;` 分隔的多个参数，
+# properties 里要保持可读很难，且 yml 的层级能把「方言/信封/降级」三类
+# 容易配错的开关放在一起看。
+# ============================================================================
+
+server:
+  port: 8080
+  servlet:
+    # ⚠️ 必须留空。vite.config.js 的 proxy 已经把 `/api` 前缀 rewrite 掉了：
+    #    前端发 /api/auth/login → 后端收到 /auth/login。
+    #    这里若填 /api，实际路径会变成 /api/auth/login，而 Controller 映射的是
+    #    /auth/login，结果是稳定 404；而 F12 里看到的请求路径完全正常，非常难查。
+    context-path: ""
+
+spring:
+  application:
+    name: xinyu-zhi-hu-backend
+
+  # 本地敏感配置（数据库密码、JWT 密钥、AI key）放 application-local.yml，
+  # 该文件已写进 .gitignore，不会进仓库；optional 前缀保证文件不存在时也能启动。
+  # 新克隆仓库的人：复制 application-local-example.yml 为 application-local.yml 再填值。
+  config:
+    import: optional:classpath:application-local.yml
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ── JDBC URL 逐项说明（MySQL 8）──
+    #   characterEncoding=utf8 + connectionCollation=utf8mb4_unicode_ci
+    #     ⚠️ 这一项**必须显式写**。驱动默认会猜客户端字符集，
+    #     而在某些 Windows 环境下猜出来的是 GBK —— 中文会以 GBK 字节
+    #     发给 utf8mb4 的库，结果是乱码或 "Incorrect string value" 报错。
+    #     显式指定后，连接的字符集与库的排序规则一致，中文才安全。
+    #
+    #   serverTimezone=Asia/Shanghai
+    #     MySQL 8 的驱动要求显式时区（不写会在启动时抛
+    #     "The server time zone value '?D1ú±ê×?ê±??' is unrecognized"——
+    #     中文版 MySQL 的时区名是本地化的，驱动解析不了）。
+    #     写死 Asia/Shanghai 同时保证 java.time 与数据库时区一致，
+    #     否则"复测冷却第 14 天"的边界会漂。
+    #
+    #   useSSL=false&allowPublicKeyRetrieval=true
+    #     本地回环连接不需要 SSL。allowPublicKeyRetrieval 是 MySQL 8
+    #     默认 caching_sha2_password 认证插件在非 SSL 连接下的要求，
+    #     不写会报 "Public Key Retrieval is not allowed"。
+    #
+    #   rewriteBatchedStatements=true
+    #     等价于 SQL Server 的 useBulkCopyForBatchInsert：把批量插入
+    #     合并成多值 INSERT，造数时百万行插入靠它（不开会慢几十倍）。
+    #
+    #   zeroDateTimeBehavior=convertToNull
+    #     MySQL 的 '0000-00-00' 是合法值而 JDBC 映射不了，遇到会抛异常。
+    #     转成 null 更安全（本项目不该出现该值，但驱动层的兜底比崩溃好）。
+    url: jdbc:mysql://localhost:3306/db_xinyu_zhi_hu?characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&zeroDateTimeBehavior=convertToNull&useUnicode=true
+    username: root
+    password: ${DB_PASSWORD:123456}
+    hikari:
+      # 2 核 4G 机器上收紧连接池：MySQL 每个连接约占 1~2MB 内存，
+      # 20 个连接意义不大（演示并发是个位数），10 个足够且更省。
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      pool-name: xinyu-pool
+
+  jackson:
+    time-zone: GMT+8
+    # LocalDateTime 默认序列化成 ISO-8601（2026-09-21T14:30:00），
+    # 前端的 format.js 走 `new Date(value)` 解析，ISO 是无歧义的写法。
+    # 这里**刻意不设** spring.jackson.date-format：该配置对 LocalDateTime 不生效，
+    # 设了只会让 java.util.Date 与 LocalDateTime 两种输出格式并存，反而混乱。
+    serialization:
+      write-dates-as-timestamps: false
+
+  # Redis 依赖保留但默认不启用，理由见 pom.xml 注释与 CacheConfig。
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 开发期把 SQL 打到控制台。答辩演示时若嫌刷屏可换成 NoLoggingImpl。
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      # 主键策略：库里的 id 都是自增列，走自增。
+      # （SQL Server 是 IDENTITY(1,1)，MySQL 是 AUTO_INCREMENT —— 两者在
+      #   MyBatis-Plus 里都对应 id-type: auto，所以这一行换库时不用改。）
+      id-type: auto
+      # 逻辑删除（9 张表有 deleted 列）。
+      # ⚠️ assessment_answer 与 audit_log **没有** deleted 列，这两个实体不要加
+      #    @TableLogic，也不要依赖这里的全局字段——加了会生成
+      #    `WHERE deleted=0` 这种引用不存在列的 SQL，数据库直接报错
+      #    （MySQL 报 "Unknown column 'deleted' in 'where clause'"，
+      #      SQL Server 报 "列名 'deleted' 无效"）。
+      #    ⚠️ 这里刻意不写死驱动异常类名：本项目从 SQL Server 换到了 MySQL，
+      #       原注释只提 SQLServerException，换库后就成了误导。
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+app:
+  jwt:
+    # ⚠️ HS256 要求密钥 ≥ 32 字节（256 bit）。短一个字符 jjwt 0.13 就抛
+    #    WeakKeyException: The signing key's size is ... bits which is not secure enough.
+    #    这个异常在启动时不报、只在第一次签发 token 时抛，很容易到演示才发现。
+    secret: ${JWT_SECRET:xinyu-dev-only-jwt-secret-please-override-in-production}
+    expire-minutes: 720
+  upload:
+    # intervention_plan.cover_image 只存路径，无图时前端回退到 cover_gradient
+    dir: D:/uploads/
+  redis:
+    # 本机没有 Redis。Boot 的 Redis 自动装配是懒连接的：启动不报错、看起来正常，
+    # 但代码第一次调 RedisTemplate 才抛连接异常，而那个调用往往正好在演示路径上。
+    # 所以默认 false，CacheConfig 条件装配，注入处允许为空并降级。
+    enabled: false
+  assessment:
+    # 上一次测评**收口**后多少天内不允许开始新的一级筛查。0 或负数 = 关闭冷却。
+    #
+    # 为什么是 120（4 个月）：任务书按测量学规律定的复测节奏 ——
+    #   · 间隔 < 2~3 个月：题目还记得、作答有惯性（练习效应），分数失真；
+    #   · 4 个月：足够淡化记忆，练习效应明显下降；同时贴合学期节奏（一学期约 4 个月），
+    #     适合跟踪高危学生干预后的变化；
+    #   · 上限一般不超过 6 个月：太久，心理状态与压力环境已经变了，前后对比失去意义。
+    # 120 天是一学期的自然长度，也正好落在 3~6 个月这段最优区间里。
+    #
+    # ⚠️ 原来的 14 天是筛查量表（PHQ-9/GAD-7 "最近两周"）时代的旧值，已废弃 ——
+    #    14 天对三级 60/70/80 这套体系太短：学生会在一学期内反复测评，
+    #    趋势图上的"变化"只是练习效应，不是状态变化。
+    #
+    # ⚠️ e2e 回归必须以 --app.assessment.retest-interval-days=0 起服务：
+    #    scripts/e2e_dimension_flow.py 用**一个 token** 连做多个场景，
+    #    每个场景都要新开一场一级会话，默认 120 天会让第二个场景自己被拒。
+    retest-interval-days: 120
+    # 不受复测冷却限制的账号（按登录名，逗号分隔，忽略大小写）。默认留空 = 谁都不豁免。
+    #
+    # 为什么需要它：线上回归每跑一轮就把一个学生关进 120 天冷却，
+    # 于是每测一次都得再建一个学生账号，生产库里会攒出一串"回归测试1/2/3…"的垃圾数据。
+    # 有了这个名单，指定一个测试号就能无限次重测。
+    #
+    # ⚠️ 只豁免"能不能再开一场"。计分、危机托底、预警工单、辅导员看板全部照旧，
+    #    不要在演示环境里用它冒充真实学生 —— 它照样会生成高危工单。
+    # ⚠️ 它是**后门**：正式上线给真实学生用之前，务必清空这行。
+    cooldown-exempt-users: ""
+  ai:
+    deepseek:
+      # DeepSeek API（OpenAI 兼容）。key 是敏感凭据，不进仓库：
+      # 本地填在 application-local.yml（已 gitignore），或用环境变量 DEEPSEEK_API_KEY 注入。
+      # 留空时 AI 相关接口会因鉴权失败而报错，其余功能不受影响。
+      api-key: ${DEEPSEEK_API_KEY:}
+      base-url: https://api.deepseek.com
+      model: deepseek-chat
+      # 单次生成读超时（秒）。非流式生成慢时要 10~30s，默认给足，太短会误杀正常回复。
+      timeout-seconds: 60
+    # 上下文记忆（任务13）。用户可在【基础配置】里切换长期/短期，
+    # 这里的两个数字是两种策略各自"带几轮进上下文"的上限。
+    #
+    # ⚠️ 两者差的是**带几轮**，不是**存不存**：不管是长期还是短期，
+    #    消息都落 ai_chat_message 表（见 110_ai_chat.sql）。
+    memory:
+      # 长期记忆：默认策略。20 轮 ≈ 40 条消息，按每条平均 60 字算约 2400 字，
+      # 加上系统提示词仍在 8K 上下文的一半以内，成本可控。
+      long-term-turns: 20
+      # 短期记忆：只记得刚才几句。4 轮足够让"那怎么办""他刚才说"这类指代接得上，
+      # 又不至于把上周的对话带进来 —— 状态是流动的，太旧的记忆反而会误导。
+      short-term-turns: 4
+  counselor:
+    register:
+      # 辅导员自助注册**必填**的邀请码，全平台统一为这一个固定值。
+      #
+      # 比对在服务端做（AuthService.registerCounselor），与数据库的 invite_code 表
+      # **无关**。那张表服务的是"预置账号激活"这条另一条路径
+      # （POST /auth/counselor/activate），两者不要混：前者是新建一行，
+      # 后者是把 status=0、password 为 null 的预置行激活。
+      #
+      # ⚠️ 这是一个**演示用的固定口令，不是准入控制**：值就写在配置文件里，
+      #    想知道的人都能知道（前端注册页也把它显示出来，否则演示时没人能注册）。
+      #    它挡的是"误入注册页随手填表"的人，不是攻击者。
+      #    原先那个"无邀请码也能注册"的开关（approve-without-invite）已随之删除：
+      #    有了必填码之后它区分不出任何东西，而设成 false 会造出
+      #    "注册成功但登录被拦、又没有审批入口"的死账号。
+      invite-code: ADMIN
+  psych:
+    register:
+      # 心理老师（任务10）自助注册的邀请码。任务书明确要求固定为 ADMIN。
+      #
+      # 与上面辅导员那个 key **刻意分开**：心理老师能看到全校高危学生
+      # （含危机工单与干预记录），辅导员只看自己学院年级，准入分量不同。
+      # 共用一个值意味着任何知道辅导员码的人顺手就能注册一个全校权限账号。
+      invite-code: ADMIN
+
+logging:
+  level:
+    com.psy.xinyuzhihu: debug

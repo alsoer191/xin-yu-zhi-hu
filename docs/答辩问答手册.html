@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心语智护 · 答辩问答手册</title>
+<style>
+  :root{
+    --ink:#14181d; --ink2:#3d4650; --ink3:#6b7684; --ink4:#9aa4b0;
+    --line:#e4e8ed; --line2:#eef1f5;
+    --brand:#1a5c4f; --brand2:#2e8b7a; --brand3:#e8f4f1;
+    --warn:#b45309; --warnbg:#fef6e7;
+    --danger:#b91c1c; --dangerbg:#fdeceb;
+    --ok:#15803d; --okbg:#eaf6ee;
+    --bg:#f2f5f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:15px; line-height:1.8; -webkit-font-smoothing:antialiased;
+    padding:0 16px 100px;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+
+  /* ── 头部 ── */
+  header{
+    background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 100%);
+    color:#fff; padding:52px 48px 44px; border-radius:0 0 18px 18px;
+    margin:0 -16px 32px; box-shadow:0 6px 24px rgba(26,92,79,.18);
+  }
+  header .inner{max-width:980px;margin:0 auto}
+  header h1{font-size:31px;font-weight:700;letter-spacing:.5px;line-height:1.35}
+  header .sub{margin-top:12px;font-size:14.5px;opacity:.9}
+  header .tags{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+  header .tags span{
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28);
+    padding:4px 13px; border-radius:20px; font-size:12.5px; backdrop-filter:blur(4px);
+  }
+
+  /* ── 数据卡 ── */
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin-bottom:32px;
+  }
+  .stat{
+    background:#fff; border-radius:12px; padding:18px 20px;
+    border:1px solid var(--line); box-shadow:0 1px 3px rgba(20,24,29,.04);
+  }
+  .stat .k{font-size:12.5px;color:var(--ink3);letter-spacing:.3px}
+  .stat .v{
+    font-size:27px;font-weight:700;color:var(--brand2);margin-top:5px;
+    font-variant-numeric:tabular-nums; line-height:1.2;
+  }
+  .stat .u{font-size:13px;font-weight:400;color:var(--ink4);margin-left:3px}
+
+  /* ── 目录 ── */
+  .toc{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:26px 30px; margin-bottom:40px;
+  }
+  .toc h2{font-size:15px;color:var(--brand);margin-bottom:14px;letter-spacing:1.5px;font-weight:700}
+  .toc ol{
+    list-style:none; display:grid; grid-template-columns:repeat(2,1fr);
+    gap:9px 30px; counter-reset:t;
+  }
+  .toc li{counter-increment:t;display:flex;gap:9px;font-size:14px;align-items:baseline}
+  .toc li::before{
+    content:counter(t,upper-alpha); flex:none; width:20px; height:20px; line-height:20px;
+    text-align:center; background:var(--brand3); color:var(--brand);
+    border-radius:5px; font-size:11.5px; font-weight:700;
+  }
+  .toc a{color:var(--ink2);text-decoration:none;border-bottom:1px solid transparent;transition:.15s}
+  .toc a:hover{color:var(--brand2);border-bottom-color:var(--brand2)}
+  .toc .n{color:var(--ink4);font-size:12px;margin-left:auto}
+
+  /* ── 章节 ── */
+  section{margin-bottom:46px;scroll-margin-top:20px}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .sec-head .letter{
+    flex:none;width:38px;height:38px;line-height:38px;text-align:center;
+    background:var(--brand);color:#fff;border-radius:10px;
+    font-size:17px;font-weight:700;font-family:Georgia,serif;
+    box-shadow:0 3px 10px rgba(26,92,79,.25);
+  }
+  .sec-head h3{font-size:20px;font-weight:700;color:var(--brand)}
+  .sec-hint{color:var(--ink3);font-size:13.5px;margin:0 0 22px 52px}
+
+  /* ── 问题 ── */
+  .q{
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:20px 24px 18px;margin-bottom:16px;
+    box-shadow:0 1px 3px rgba(20,24,29,.03);
+    transition:box-shadow .2s,border-color .2s;
+  }
+  .q:hover{box-shadow:0 4px 16px rgba(20,24,29,.07);border-color:#d5dbe2}
+  .q-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:13px}
+  .q-id{
+    flex:none;background:var(--brand3);color:var(--brand);
+    font-size:12px;font-weight:700;padding:2px 9px;border-radius:5px;
+    font-variant-numeric:tabular-nums;margin-top:3px;
+  }
+  .q-text{font-size:15.5px;font-weight:600;color:var(--ink);flex:1;line-height:1.6}
+  .lv{
+    flex:none;font-size:11px;font-weight:700;padding:2px 9px;border-radius:11px;
+    margin-top:3px;white-space:nowrap;letter-spacing:.3px;
+  }
+  .lv.must{background:var(--dangerbg);color:var(--danger)}
+  .lv.hot{background:var(--warnbg);color:var(--warn)}
+  .lv.bonus{background:var(--okbg);color:var(--ok)}
+
+  .a{display:flex;gap:10px;font-size:14px;color:var(--ink2);line-height:1.85;margin-top:7px}
+  .a .i{
+    flex:none;color:var(--brand2);font-weight:700;font-size:12px;
+    padding-top:2px;min-width:15px;
+  }
+  .a .t{flex:1}
+  .a code{
+    background:#f1f4f7;color:#a63d3d;padding:1.5px 6px;border-radius:4px;
+    font-size:13px;font-family:Consolas,Monaco,monospace;
+  }
+  .a b{color:var(--ink);font-weight:700}
+
+  .note{
+    margin:11px 0 0; padding:10px 14px; background:var(--warnbg);
+    border-left:3px solid #e6c07a; border-radius:0 6px 6px 0;
+    font-size:13px; color:#7c5a1e; line-height:1.75;
+  }
+  .note::before{content:"补充一句 ";font-weight:700}
+
+  .tbl{width:100%;border-collapse:collapse;margin-top:11px;font-size:13px}
+  .tbl th{background:#f6f8fa;color:var(--brand);font-weight:600;text-align:left;padding:7px 11px;border:1px solid var(--line)}
+  .tbl td{padding:6px 11px;border:1px solid var(--line)}
+
+  /* ── 附录 ── */
+  .tips{list-style:none;counter-reset:tip}
+  .tips li{
+    counter-increment:tip;position:relative;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:16px 20px 16px 58px;margin-bottom:11px;font-size:14px;line-height:1.8;
+  }
+  .tips li::before{
+    content:counter(tip);position:absolute;left:19px;top:16px;
+    width:25px;height:25px;line-height:25px;text-align:center;
+    background:var(--brand2);color:#fff;border-radius:50%;font-size:12.5px;font-weight:700;
+  }
+  .tips b{color:var(--brand)}
+
+  footer{
+    text-align:center;color:var(--ink4);font-size:12.5px;
+    margin-top:52px;padding-top:24px;border-top:1px solid var(--line);
+  }
+
+  @media (max-width:720px){
+    body{padding:0 10px 60px}
+    header{padding:36px 22px 30px;margin:0 -10px 24px}
+    header h1{font-size:23px}
+    .toc ol{grid-template-columns:1fr}
+    .q{padding:16px 16px 14px}
+    .sec-hint{margin-left:0}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media print{
+    body{background:#fff;padding:0;font-size:11pt}
+    header{background:var(--brand);-webkit-print-color-adjust:exact;print-color-adjust:exact;
+           border-radius:0;margin:0 0 18pt;padding:26pt 22pt}
+    .toc{break-after:page}
+    .q{break-inside:avoid;box-shadow:none}
+    section{break-before:auto}
+    @page{margin:14mm 12mm}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <h1>心语智护 · 答辩问答手册</h1>
+    <div class="sub">大学生心理健康测评与预警系统　|　Spring Boot 3.5 + Vue 3 + MySQL 8.4</div>
+    <div class="tags">
+      <span>38 个问题</span>
+      <span>9 个专题</span>
+      <span>必问 8 · 高频 10 · 加分 8</span>
+      <span>全部答案可追溯到代码</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="stats">
+    <div class="stat"><div class="k">学生账号</div><div class="v">1849<span class="u">人</span></div></div>
+    <div class="stat"><div class="k">覆盖学院</div><div class="v">23<span class="u">个</span></div></div>
+    <div class="stat"><div class="k">测评记录</div><div class="v">4500<span class="u">条</span></div></div>
+    <div class="stat"><div class="k">逐题作答</div><div class="v">62552<span class="u">条</span></div></div>
+    <div class="stat"><div class="k">预警工单</div><div class="v">47<span class="u">条</span></div></div>
+    <div class="stat"><div class="k">知识条目</div><div class="v">118<span class="u">条</span></div></div>
+    <div class="stat"><div class="k">干预方案</div><div class="v">14<span class="u">套</span></div></div>
+    <div class="stat"><div class="k">Java 文件</div><div class="v">123<span class="u">个</span></div></div>
+  </div>
+
+  <div class="toc">
+    <h2>目　录</h2>
+    <ol>
+      <li><a href="#s1">选题价值与整体设计</a><span class="n">4</span></li>
+      <li><a href="#s2">技术架构与选型</a><span class="n">5</span></li>
+      <li><a href="#s3">评测模型与算法</a><span class="n">7</span></li>
+      <li><a href="#s4">数据库设计与数据治理</a><span class="n">4</span></li>
+      <li><a href="#s5">预警工单与干预闭环</a><span class="n">4</span></li>
+      <li><a href="#s6">数据权限与隐私保护</a><span class="n">5</span></li>
+      <li><a href="#s7">AI 能力与边界</a><span class="n">3</span></li>
+      <li><a href="#s8">工程质量与难点击破</a><span class="n">4</span></li>
+      <li><a href="#s9">不足、反思与展望</a><span class="n">2</span></li>
+    </ol>
+  </div>
+
+  <!-- ═══════════════ A ═══════════════ -->
+  <section id="s1">
+    <div class="sec-head"><div class="letter">A</div><h3>选题价值与整体设计</h3></div>
+    <p class="sec-hint">回答要落到「解决了谁的什么问题」，避免空谈意义</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q1</span><span class="q-text">为什么做这个系统？学校的心理咨询中心已经存在，你的系统补的是哪块空白？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t">现有模式是<b>被动求助</b>——学生要自己意识到问题、主动预约，才可能被发现。而真正高危的学生，往往正是最不会主动求助的那批人。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">我们把这个顺序反过来：<b>主动普筛 + 自动预警</b>。所有人先做 4 道题，异常才逐级深入，把心理老师有限的人力精确投放到需要的人身上。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">同时给辅导员一个<b>闭环工具</b>：预警发现 → 建工单 → 干预记录 → 结案归档，全程留痕。以前这类信息散落在聊天记录和 Excel 里，出了事无法追溯。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q2</span><span class="q-text">系统的完整业务流程是怎样的？请从学生登录开始讲一遍。</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>学生端</b>：手机号注册 → 进入测评中心 → 一级 4 题 → 判定是否需要升级 → 二级 56 题 → 必要时三级 6 题 → 出报告（分数、雷达图、风险等级、标签）→ 看推荐方案与科普知识。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>系统在后台</b>：判分 → 算风险等级 → 达到中度就自动建预警工单 → 指派给该学生所在学院（+年级）的辅导员 → 同时推送对应的干预方案和科普内容。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>辅导员端</b>：工作台看到待办与预警 → 预警看板按风险/状态筛选 → 点击进入学生档案 → 写干预记录 → 结案归档。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>管理视角</b>：数据大屏按学院/年级聚合，看整体风险分布与 12 个月趋势。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q3</span><span class="q-text">为什么设计成三级筛查？一次性做完所有量表不是更简单吗？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>一级</b>：PHQ-2 + GAD-2，共 4 题，全员必做。<b>只做分流，不判风险等级</b>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>二级</b>：PHQ-9 + GAD-7 + SDS + SAS，共 56 题。一级出现阳性才进入。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>三级</b>：C-SSRS 危机风险筛查，6 题。二级出现自伤/自杀意念条目阳性才进入。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">现实理由：一份 60 多题的问卷几乎没人愿意认真填完，中途放弃和乱选都很常见。<b>先用 4 题把大多数正常学生挡在外面</b>，只让需要的人做长问卷，应答质量和完成率都会好很多。</span></div>
+      <div class="note">数据可以佐证：当前库里 1849 个学生，实际产生 4500 条测评记录——如果全员一次做完二级，这个数字会是现在的 7 倍以上，而且大部分是无意义的。</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q4</span><span class="q-text">两个角色各自能做什么？为什么要区分学院和年级两层权限？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>学生</b>：测评、历史趋势、个人报告、推荐方案、科普知识、AI 树洞。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>辅导员</b>：工作台、预警看板、班级总览、学生档案、数据大屏、干预工作台。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">学院 + 年级是学校里真实的管理粒度：一个学院有专职辅导员（管全年级），也有年级辅导员（只管一届）。<b>权限模型必须能同时表达这两种</b>。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">实现上就是 <code>grade</code> 字段：为空 = 全年级，有值 = 只该年级。演示里正好有两个对照账号——王静（计算机学院全年级）和林文静（文学院 2023 级）。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ B ═══════════════ -->
+  <section id="s2">
+    <div class="sec-head"><div class="letter">B</div><h3>技术架构与选型</h3></div>
+    <p class="sec-hint">每个「为什么不用 XXX」都要讲清取舍，不能只说「因为流行」</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q5</span><span class="q-text">整体技术栈是什么？为什么这么选？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>后端</b>：Spring Boot 3.5.14 + Java 17 + MyBatis-Plus 3.5.17 + MySQL 8.4。分层是 Controller / Service / Mapper，11 个 Service 对应明确职责。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>前端</b>：Vue 3（Composition API）+ Vite/Rolldown + Element Plus + ECharts 6。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>选 Spring Boot 的理由</b>：这是一个多表查询密集、业务规则明确的管理系统，不需要微服务那套复杂度。单体 + 清晰分层，2 核 4G 的服务器就能跑稳定。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>选 Vue 而非 React</b>：团队更熟；且模板语法对这种「表格 + 表单 + 图表」的后台界面更直观。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q6</span><span class="q-text">为什么用 MyBatis-Plus 而不是 JPA / Hibernate？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">本项目的<b>统计查询占很大比重</b>——学院分布、风险分布、标签排行、12 个月趋势、班级总览，全是多表聚合。JPA 在这类场景往往要退回原生 SQL，ORM 的意义就没剩多少了。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">MyBatis-Plus 的 <code>BaseMapper</code> + <code>QueryWrapper</code> 覆盖了绝大部分单表 CRUD，<b>条件构造器能自动追加逻辑删除和数据范围条件</b>，比手写更不容易漏。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">复杂 SQL 仍可用 <code>@Select</code> 手写，控制权没有被框架拿走。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q7</span><span class="q-text">为什么从 SQL Server 换成 MySQL？迁移中踩了哪些坑？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>直接原因是部署成本</b>：租的是 2 核 4G 云服务器，SQL Server 自身常驻就要 1G 以上，跑不动；MySQL 8.4 把缓冲池压到 256M 就能稳定运行。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>分页方言</b>：<code>OFFSET/FETCH</code> 是 SQL Server 语法，MyBatis-Plus 分页插件的 <code>DbType</code> 要从 <code>SQL_SERVER</code> 改成 <code>MYSQL</code>，否则分页 SQL 直接报错。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>函数差异</b>：取月份原来用 <code>CONVERT(char(7), create_time, 120)</code>，MySQL 没有这个三参数形式，必须改成 <code>DATE_FORMAT(create_time,'%Y-%m')</code>。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>字符集冲突</b>：连接默认 collation 是 <code>utf8mb4_0900_ai_ci</code>，而库表是 <code>utf8mb4_unicode_ci</code>，两者比较会抛 <code>Illegal mix of collations</code>。建表脚本里必须显式 <code>SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci</code>。</span></div>
+      <div class="note">第③个坑很隐蔽：只有「年级趋势」那一个接口 500，其余图表都正常。当时按 GETDATE/ISNULL/OFFSET 等关键词搜过所有 SQL，唯独漏了 <code>CONVERT</code>——因为它在 SQL Server 里太常见，被「这不是方言」的错觉放过了。</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q8</span><span class="q-text">会话状态存在哪里？为什么不用 Redis 或 Session？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>全部落在数据库</b>：一次测评就是一个 <code>session_no</code>，配 <code>level</code> + <code>paper_code</code> 三元组，已经完整描述了「做到第几级、哪些量表交了」。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">好处：<b>服务重启后学生能续接</b>，多实例部署也不会互相看不见；不需要额外的中间件和运维成本。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">升级时前端只发 <code>{level:2}</code>，服务端按规则<b>认领</b>：该用户最近一次会话，且其最高级别正好是 <code>level-1</code>。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>已知限制</b>：同一用户不能同时进行两场筛查（开第二个标签页会打乱认领）。演示是单人单场，接受这个限制。要支持并发得把 sessionId 从前端显式传上来。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q9</span><span class="q-text">连接池怎么配的？依据是什么？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">HikariCP 6.3.3（Spring Boot 默认），通过 <code>mybatis-plus-spring-boot3-starter</code> 传递引入，没有显式声明依赖。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">配置 <code>maximum-pool-size: 10</code>、<code>minimum-idle: 2</code>、<code>connection-timeout: 30s</code>。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">依据是实际并发量——几十个学生同时访问的量级，10 个连接绰绰有余。<b>配太大反而有害</b>：会撑爆 MySQL 的 <code>max_connections</code>，每个连接还要吃服务器内存。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ C ═══════════════ -->
+  <section id="s3">
+    <div class="sec-head"><div class="letter">C</div><h3>评测模型与算法</h3></div>
+    <p class="sec-hint">评委最可能深挖的部分，所有数字必须张口就来</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q10</span><span class="q-text">风险分级的阈值是怎么定的？依据是什么？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t">全部采用<b>国际通用量表的标准界值</b>，不是自己拍的。代码里以 <code>ThresholdBand(上界, 等级)</code> 的升序列表表达，语义是「分数 ≤ 上界即落入该档」。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>PHQ-9</b>（0~27）：≤4 无 / ≤9 轻度 / ≤14 中度 / ≥15 中重度</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>GAD-7</b>（0~21）：≤4 无 / ≤9 轻度 / ≤14 中度 / ≥15 重度</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>SDS</b>：按标准分 ≤52 / ≤62 / ≤72 / ≥73　　<b>SAS</b>：按标准分 ≤49 / ≤59 / ≤69 / ≥70</span></div>
+      <div class="a"><span class="i">⑤</span><span class="t"><b>一级的 PHQ-2 / GAD-2 只有两档</b>：≤2 无 / ≤6 低风险。<b>它永远不可能判出中度以上</b>——这是刻意的，一级只负责「要不要继续查」，不负责结论。</span></div>
+      <div class="a"><span class="i">⑥</span><span class="t">整体取<b>灵敏度优先</b>：PHQ-9 到 15 分就判高危，而不是等到 20 分的重度档。筛查场景下，<b>漏报的代价远高于误报</b>——多报一次最多是多一次人工访谈。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q11</span><span class="q-text">SDS / SAS 的「标准分」是什么？为什么用 floor 而不是四舍五入？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t">标准分 = 粗分 × 1.25。这是这两个量表的中国常模换算方式——原始分是 20 题 × 1~4 分，需要换算到百分制才能和常模界值比较。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">代码里用的是 <code>Math.floor</code>，不是 <code>Math.round</code>，这是<b>有意的设计</b>：</span></div>
+      <div class="a"><span class="i">③</span><span class="t">若用四舍五入，粗分 42 → 52.5 → <b>53</b>，正好跨过 SDS 的 53 界值，等级从「无」跳到「轻度」；而 floor 得 52，仍留在「无」档。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">换句话说，这是<b>刻意选择更保守的换算</b>，避免临界值被四舍五入抬高而产生误报。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q12</span><span class="q-text">反向计分是什么？为什么作答表要存两个分数字段？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">SDS / SAS 里有部分题目是正向表述（如「我觉得早晨心情最好」），选得越同意反而说明状态越好，需要反向计分（5 − 原值）。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><code>assessment_answer</code> 同时存 <code>raw_score</code>（原始选项分）和 <code>final_score</code>（反向计分后的分）。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">只存最终分的话，就再也无法回答「我为什么选了『偶尔』却得了 4 分」。演示时点进作答明细能看到「原始 1 分 → 反向 → 4 分」，这就是<b>可解释性</b>。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q13</span><span class="q-text">一次测评有多张量表，会话级结论怎么合并？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t">不能简单取「所有行里最重的那个」。规则是：<b>存在二级及以上的行，就只看二级及以上；否则看一级</b>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">原因：一级 PHQ-2 只有 2 题，满分也说明不了问题。所以一级<b>只做分流、不判等级</b>，会话风险 = 二级及以上各量表里最严重的那档。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">这里的「最严重」用 <code>RiskLevel.getRank()</code> 比较，不是字符串比较——字符串字典序里 <code>'CRISIS' &lt; 'HIGH' &lt; 'LOW'</code>，直接比会得出完全错误的结论。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q14</span><span class="q-text">C-SSRS 的危机判定和分数判定有什么区别？为什么判断顺序不能反？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t">C-SSRS 是<b>条目判定</b>——任何一个条目得分 &gt; 0 就判阳性，与总分无关。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">二级决策的顺序刻意是：<b>先看有没有危机条目命中，再看分数</b>。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">举例：一个学生 PHQ-9 只有 8 分（按分数只是低风险），但第 9 题选了「有自杀念头」。这个学生必须立即按危机处理。<b>如果先比分数，他会被判成低风险放走</b>——这是整个系统最不能接受的一类漏报。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q15</span><span class="q-text">「主要问题标签」（抑郁/焦虑/就业/适应/危机）是怎么算出来的？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">按<b>固定规则的优先级</b>推导，不是机器学习。顺序是：</span></div>
+      <div class="a"><span class="i">②</span><span class="t">有危机条目阳性 → <b>危机</b></span></div>
+      <div class="a"><span class="i">③</span><span class="t">SDS 标准分 ≥63 或 PHQ-9 ≥15 → 大四（2023级）标<b>就业</b>，其余标<b>抑郁</b></span></div>
+      <div class="a"><span class="i">④</span><span class="t">SAS 标准分 ≥60 或 GAD-7 ≥15 → <b>焦虑</b>；SDS ≥53 → 就业/抑郁；SAS ≥50 → 焦虑</span></div>
+      <div class="a"><span class="i">⑤</span><span class="t">都不满足 → <b>适应</b></span></div>
+      <div class="a"><span class="i">⑥</span><span class="t">为什么大四特殊：毕业年级的抑郁焦虑更多由求职、考研压力引起，标「就业」能让推荐的方案和知识更对口，避免给一个大四学生推「适应大学生活」。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q16</span><span class="q-text">知识推荐怎么做的？为什么低风险学生看到的是随机内容？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>第一组按年级</b>：知识库把「大一最容易焦虑的 8 件事」…「大四最容易焦虑的 8 件事」拆成可查询条目。学生是大二就只看大二那组——<b>年级是过滤条件，不是权重</b>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>第二组按评分差异</b>：看哪个维度归一化分最高、且第一组还没覆盖，补那个维度的认知误区内容。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>归一化</b>：六张量表量纲不同（PHQ-9 满分 27、SDS 满分 100），直接比没意义，统一压到 0~100 再比较。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>低风险（NONE/LOW）特殊处理</b>：随机取 2 条通用内容，不按标签硬凑。因为低风险学生各维度都在正常范围，标签本身信息量很低，硬配对只会把仅有的那一两条专属内容也塞给他，反而显得敷衍。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ D ═══════════════ -->
+  <section id="s4">
+    <div class="sec-head"><div class="letter">D</div><h3>数据库设计与数据治理</h3></div>
+    <p class="sec-hint">考察你对表关系、字段语义和数据一致性的真实掌握</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q17</span><span class="q-text">测评数据是怎么存的？一张表还是多张？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>两张表</b>，用会话号串起来：</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><code>assessment_record</code> —— <b>每个量表一行，存结论</b>：粗分、标准分、风险等级、危机标记、维度分 JSON、以及学院/年级/班级的归属快照。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><code>assessment_answer</code> —— <b>每题一行，存明细</b>：原始分、是否反向、计入分、是否危机条目。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><code>session_no</code> —— 一次测评一个会话号，下面挂 2~6 条 record、几十条 answer。</span></div>
+      <div class="a"><span class="i">⑤</span><span class="t">当前实测：4500 条 record 对应 62552 条 answer，平均每张量表约 14 题。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q18</span><span class="q-text">为什么分数在提交时就算好存下来，而不是查询时再算？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>可追溯性</b>。如果算分规则或阈值以后改了，历史报告会跟着变——去年判「中度」今年变「轻度」，档案就不可信了。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">存下来 = <b>当时判了什么就是什么</b>。这是心理档案类系统的硬性要求。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">代价是表更宽（多了 <code>risk_level</code> / <code>standard_score</code> / <code>crisis_flag</code> 等字段），换来的是历史结论的稳定性。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q19</span><span class="q-text">会话号怎么生成的？为什么后面带一串随机字符？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t">格式：<code>XZ + yyyyMMdd + "-" + 10 位随机 base36</code>，例如 <code>XZ20261003-LGC5HMFORK</code>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>随机段不是装饰</b>：会话号会作为不透明标识发给前端，也是路由参数。而<b>一级提交时会话号尚未入库，服务端无法用 user_id 校验归属</b>——它本身必须不可猜，否则可以被抢注。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">用 <code>SecureRandom</code>，36<sup>10</sup> ≈ 3.66×10<sup>15</sup>，实际不会碰撞。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">细节：会话号里的日期与复测冷却<b>用同一个时区</b>，否则跨零点会出现「会话号写的是昨天、冷却算的是今天」的对不上账。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q20</span><span class="q-text">为什么全库没有一个数据库外键？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">这是<b>有意识的取舍</b>，不是疏漏。关联链路是 <code>sys_user.id → assessment_record.user_id → assessment_answer.record_id</code>，靠应用层 + 索引维护。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">理由一：换库时外键是最容易出问题的一环；理由二：演示数据需要 SQL 批量导入，有外键会被插入顺序卡死。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">代价是<b>必须自己防孤儿数据</b>。这个项目确实踩过——删数据时留下了孤儿学籍行。所以现在所有种子脚本一律用 <code>INSERT ... SELECT ... WHERE NOT EXISTS</code> 的幂等写法，删除时严格按「子表 → 父表」顺序。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">如果是在线交易系统，我会用外键；但这是以统计查询为主、需要批量导入的一次性部署场景。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ E ═══════════════ -->
+  <section id="s5">
+    <div class="sec-head"><div class="letter">E</div><h3>预警工单与干预闭环</h3></div>
+    <p class="sec-hint">业务核心，也是「你到底解决了什么问题」最硬的证据</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q21</span><span class="q-text">预警工单在什么时候生成？阈值为什么定在中度而不是只有危机才建单？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t">风险等级达到 <b>MEDIUM 及以上</b>就建单，当前库里 47 条工单全部符合这个门槛。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">只在危机时建单，会让辅导员看板长期空着，直到出事才出现第一条记录——那正是筛查想避免的模式。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">但也不能给 NONE / LOW 建单：那会让看板被大量无害记录淹没，真正需要跟进的那几条反而找不着。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q22</span><span class="q-text">一次测评会生成几条工单？怎么保证不重复？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>一条</b>。工单代表「这次测评需要人工关注」，随筛查深入而<b>升级</b>，不是每级新开一张。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">实现：提交时先查这个会话有没有工单，<b>有就更新、没有才新建</b>。更新内容是风险等级、触发类型、披露层级和时限。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">两个必须坚守的约束：<b>只升不降</b>——三级 C-SSRS 阴性时，不能把已标 CRISIS 的工单降回 HIGH，因为那条危机确实发生过，降级会让「当初为什么报警」从记录里消失；<b>不动 status</b>——覆盖回 pending 会把辅导员已经做的跟进/转介进度抹掉。</span></div>
+      <div class="note">这个问题很容易被追问「你怎么知道要这么做」。诚实回答：早期实现就是每级建一条，同一次测评会在同一天产生 2 条，一个学生同一天出现多行、风险等级还不一样——是实测发现问题后改的。</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q23</span><span class="q-text">工单的 24 小时时限是怎么定的？处理状态怎么流转？</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><code>deadline = 创建时间 + 24 小时</code>。这是心理危机干预的行业惯例——<b>首次接触必须在 24 小时内完成</b>。超时在看板上标红。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">状态有四种：<code>pending</code> 待处理 → <code>following</code> 跟进中 → <code>closed</code> 已结案，另有 <code>referred</code> 已转介。当前库里四种都有样本。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>状态流转的钥匙在服务端</b>：前端只提交动作意图，能不能流转、下一个状态是什么，由 <code>InterventionService</code> 校验后决定，不能由前端传一个 status 直接改。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q24</span><span class="q-text">复测冷却是什么？为什么要有？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">同一学生距上次<b>已收口</b>的会话不满 <b>14 天</b>，不允许开启新的一级会话，接口直接拒绝。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">目的：防止反复刷量表。频繁重测会让分数失真，也浪费辅导员的处理资源。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">三条放行规则都是有意设计的：从未测过的不限；最近一场<b>未收口</b>（答到一半退出）的不限——否则会卡在「既不能续答、也不能重来」的死角；已满 14 天的正常放行。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">前端用 <code>/assessment/eligibility</code> 拿冷却状态做按钮禁用态，服务端 <code>/assessment/start</code> 再拦一次。<b>前端是体验，服务端才是防线。</b></span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ F ═══════════════ -->
+  <section id="s6">
+    <div class="sec-head"><div class="letter">F</div><h3>数据权限与隐私保护</h3></div>
+    <p class="sec-hint">心理健康数据属于敏感个人信息，这类问题答不好会直接扣分</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q25</span><span class="q-text">学生的心理数据极其敏感，你怎么保证不泄露？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>数据范围强制在服务端</b>：辅导员只能看自己（学院 + 年级）范围内的数据，前端传任何参数都无法越界。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>分级披露</b>（Tiered Disclosure）：按风险等级控制信息暴露程度，<code>disclose_tier</code> 在工单生成时固化，低风险只给脱敏信息。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>脱敏展示</b>：手机号 <code>138****0001</code>、姓名 <code>张*</code> 这类处理在列表页统一做。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>审计留痕</b>：查看高危学生档案会写入审计日志，谁在何时看过可查。</span></div>
+      <div class="a"><span class="i">⑤</span><span class="t"><b>密码 BCrypt 加密</b>；预置辅导员账号密码留空，需凭一次性邀请码激活，不落默认弱口令。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q26</span><span class="q-text">「服务端强制数据范围」具体是怎么实现的？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t">辅导员范围（college, grade）在注册时绑定到账号，登录后放进 Token。<b>范围只从凭证来，不接受前端传参</b>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">所有统计查询都经过 <code>ScopeHelper</code>——它是数据权限的<b>唯一收口点</b>，自动往 WHERE 里追加学院/年级条件。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">关键设计是 <b>fail-closed</b>：范围解析失败时（比如 college 为空），<b>不是「不加条件」</b>（那会返回全库数据），而是直接加 <code>1 = 0</code> 返回空集。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">为什么用静态工具 + 显式调用，而不是 MyBatis 拦截器？拦截器对复杂 SQL 和手写 <code>@Select</code> 不可靠；显式调用虽然啰嗦，但<b>每一处是否有保护都看得见</b>。手写 SQL 调用前必须自己判 <code>isResolvable()</code>。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q27</span><span class="q-text">开发过程中有没有发现过权限相关的 bug？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t">有，而且是自己测出来的：某辅导员范围锁定「计算机学院 2024 级」、管辖 4 人，标签统计却算出了<b>全学院 9 人</b>的数据。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">根因是 <code>ScopeHelper.narrowingGrade()</code> 的语义被误用了——它返回 <code>null</code> 表示「<b>不需要</b>追加 grade 条件」（因为条件构造器那边有 <code>applyToColumns</code> 会自动补），但手写 SQL 没有那个自动追加环节，只收到 null 就等于<b>把年级过滤整条丢掉了</b>，造成越权。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">修法是补一次合并：<b>范围锁定的年级优先</b>，不再依赖调用方理解那个返回值的隐含语义。</span></div>
+      <div class="note">主动讲自己发现并修掉的 bug，比只讲功能更能证明「真的测过、真的读懂了框架」。但一定要说清：怎么发现的、根因是什么、怎么修的。</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q28</span><span class="q-text">演示里怎么证明权限真的生效了？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">准备了两组对照账号：<b>王静</b>（计算机学院，全年级）和 <b>林文静</b>（文学院，仅 2023 级）。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">实测：王静看到 86 个学生、覆盖 2023~2026 四个年级；林文静只看到 21 个学生、<b>年级列表里只有 2023</b>。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">同一学院还有第三组：陈刚（文学院，全年级），能看到全部四个年级。三个账号切着登录，权限差异一目了然。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q29</span><span class="q-text">如果学生本人想删掉自己的数据怎么办？有没有考虑过数据主体权利？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">这是当前<b>明确的不足</b>：系统没有面向学生的「导出/删除我的数据」入口。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">如果要做，正确做法不是物理删除——心理档案有留存要求，且删除会破坏预警的可追溯性。应该是<b>标记删除 + 保留审计</b>，并给学生提供数据导出。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">另外现行设计里学生<b>看不到自己完整的高危档案</b>，只看到量化结果和科普建议，这是刻意的降风险设计。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ G ═══════════════ -->
+  <section id="s7">
+    <div class="sec-head"><div class="letter">G</div><h3>AI 能力与边界</h3></div>
+    <p class="sec-hint">有 AI 模块的项目一定要主动讲清楚「AI 不做什么」，否则容易被质疑滥用</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q30</span><span class="q-text">AI 树洞里，模型到底承担什么角色？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t">模型只做一件事：<b>「陪你说说话」</b>。调用 DeepSeek，定位是共情陪伴，不是咨询师。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>风险判断、是否转介，一律交给可解释的量表规则</b>（scoring 包），模型不参与判定。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">这个立场<b>写进了系统提示词</b>，否则模型会越界给诊断、给建议，这在心理健康场景是不能接受的。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">接口 <code>/ai/chat</code> 已从 permitAll 收紧为 <code>hasRole("STUDENT")</code>，避免匿名调用刷掉模型额度。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q31</span><span class="q-text">如果学生在树洞里说「我想自杀」，系统怎么处理？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t">命中危机词时<b>不调用模型</b>，直接返回一段固定的陪伴文案 + 求助渠道信息，并置 <code>crisis=true</code>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">为什么不让模型回答：让大模型去回应危机话题<b>是不可靠的</b>——它可能说教、可能轻描淡写、也可能编造一个不存在的求助电话。这种场景必须用确定性文案。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">词表<b>刻意收窄</b>：只放「明确的自伤/自杀意图」词，不放「难受」「焦虑」这类正常表达，避免频繁误触发。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>这是「兜一层」而不是「接住」</b>：树洞是匿名的，没有可转介的对象。真正的危机干预入口是测评那条闭环（量表判定 → 预警工单 → 辅导员跟进），不是聊天窗口。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q32</span><span class="q-text">模型调用失败怎么办？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">有兜底回复：<b>宁可回一段安稳的话，也不把「系统繁忙」弹给一个正在倾诉的学生</b>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">超时时间可配（默认 60 秒），失败不影响其它功能——AI 是独立模块，测评和预警完全不依赖它。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ H ═══════════════ -->
+  <section id="s8">
+    <div class="sec-head"><div class="letter">H</div><h3>工程质量与难点击破</h3></div>
+    <p class="sec-hint">考察工程素养，以及你是「跑通就行」还是「真的想清楚了」</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q33</span><span class="q-text">提交测评时如果中途失败会怎样？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t">一次提交要写 1~6 条 <code>assessment_record</code> + 几十条 <code>assessment_answer</code>，还要判分、可能建工单、推知识推荐——<b>跨多张表的写操作</b>。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">这里曾有个真实缺陷：<code>submit()</code> 最初<b>没有 <code>@Transactional</code></b>，中途失败会留下「有 PHQ-9 没有 GAD-7」的残缺会话。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">项目里其它写多张表的地方（注册、干预记录）都加了事务，<b>唯独这个最需要的地方漏了</b>——现在补上了。这类「最熟悉的地方反而容易漏」的问题，靠随机抽查是很难发现的。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q34</span><span class="q-text">演示数据的可信度怎么保证？</span><span class="lv bonus">加分</span></div>
+      <div class="a"><span class="i">①</span><span class="t">随机造数最容易出的问题是<b>「分数和等级对不上」</b>——点进学生详情，PHQ-9 粗分 2 却标着高风险，比没有数据更糟。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">所以生成逻辑是：<b>先定分数，再按真实阈值反推等级和标签</b>，不是随机标等级。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">全过程做 6 项自检：粗分 == 逐题求和；SDS/SAS 标准分 == floor(粗分×1.25)；等级 == 分数档；姓名不重复；无孤儿作答；无孤儿工单。实测<b>全部为 0 不符</b>。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q35</span><span class="q-text">这个项目最难的地方是什么？</span><span class="lv hot">高频</span></div>
+      <div class="a"><span class="i">①</span><span class="t">不是写功能，是<b>让数据可信</b>。功能跑通容易，「屏幕上每个数字都对得上」很难。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">一个具体例子：数据大屏的「问题标签排行」，最初按<b>测评记录数</b>统计。而 main_tag 是会话级标签（一次会话 6~7 条记录都带同一个），结果出现「危机 20 人」——可该辅导员只管 9 个学生。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">改成<b>去重人数</b>后还是不对：学生标签会随时间变化（先抑郁、后危机），一个人会被算进两个类目，3 个学生算出 4 人。</span></div>
+      <div class="a"><span class="i">④</span><span class="t">最终改成<b>「取每个学生最新一次测评的标签」</b>，各柱之和才不再超过总人数。</span></div>
+      <div class="note">这类问题不修，演示时评委一眼就能看出数字不对。它逼我想清楚一件事：<b>一个指标的口径必须在定义时就锁定</b>，不能先出图再解释。</div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q36</span><span class="q-text">测试是怎么做的？</span></div>
+      <div class="a"><span class="i">①</span><span class="t">后端 <b>92 个单元测试通过</b>，覆盖计分引擎、阈值判定、会话判定、密码哈希断言等核心逻辑。</span></div>
+      <div class="a"><span class="i">②</span><span class="t">前端 eslint 零告警，构建通过。</span></div>
+      <div class="a"><span class="i">③</span><span class="t">另有<b>端到端脚本</b>跑完整三级流程（登录 → 一级 → 二级 → 三级 → 查结果 → 查推荐）。换库之后主要靠它验证写入路径没坏——事实证明确实是有用的，CONVERT 那个 bug 就是它发现的。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ I ═══════════════ -->
+  <section id="s9">
+    <div class="sec-head"><div class="letter">I</div><h3>不足、反思与展望</h3></div>
+    <p class="sec-hint">能说清边界比硬撑「什么都好」加分得多</p>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q37</span><span class="q-text">你的系统有什么不足？</span><span class="lv must">必问</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>全部量表都是自评</b>，存在主观偏差和社会赞许性效应，<b>不能替代临床诊断</b>。这一点在报告文案里也明确写了「内容只做科普，不构成诊断」。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>推荐是规则驱动，不是模型</b>。好处是可解释、结果稳定；坏处是无法个性化到个体差异。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>预警只看量表分数</b>，没有结合行为数据（登录频次、咨询记录、辅导员观察）做多源判断。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>单机部署</b>，没有高可用；<b>同一用户不能并发两场筛查</b>；<b>没有面向学生的数据导出/删除入口</b>。</span></div>
+    </div>
+
+    <div class="q">
+      <div class="q-head"><span class="q-id">Q38</span><span class="q-text">如果继续做下去，下一步会做什么？</span></div>
+      <div class="a"><span class="i">①</span><span class="t"><b>纵向追踪预警</b>：现在能出 12 个月趋势图，但没有「同一学生分数连续上升就提前干预」的逻辑。这是最有价值的一步——从「当前状态」走向「变化趋势」。</span></div>
+      <div class="a"><span class="i">②</span><span class="t"><b>多源信号融合</b>：把测评、咨询记录、辅导员观察结合起来判断，而不是只看量表分数。</span></div>
+      <div class="a"><span class="i">③</span><span class="t"><b>推荐个性化</b>：现有规则推荐已经足够可解释，可以在它之上加一层协同过滤（「和你分数相似的学生还看了这些」）。</span></div>
+      <div class="a"><span class="i">④</span><span class="t"><b>移动端</b>：目前大屏做了双指缩放的适配，但整体仍偏桌面，可以做成 PWA 或小程序。</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 附录 ═══════════════ -->
+  <section>
+    <div class="sec-head"><div class="letter">※</div><h3>答辩准备提醒</h3></div>
+    <p class="sec-hint">上台前十分钟过一遍</p>
+
+    <ol class="tips">
+      <li><b>数字必须记牢</b>：1849 个学生、23 个学院、4500 条测评记录、62552 条作答、47 条工单、7 张量表、三级筛查、14 天复测冷却、24 小时危机时限、92 个单元测试。被问「规模多大」要能立刻答出来。</li>
+      <li><b>演示账号</b>：学生 <code>20260101001</code>（大一 · 空状态）/ <code>20230101001</code>（大四 · 有完整数据）；辅导员 <code>13800000001</code>（王静 · 计算机学院全年级）/ <code>13800000004</code>（林文静 · 文学院 2023 级）。密码统一 <code>123456</code>。上台前先登录一遍，确认看板有数据。</li>
+      <li><b>权限演示的最优路径</b>：先登王静看全年级数据 → 退出登林文静 → 对比学生数和年级列表。一步就能说明「服务端数据范围」是真的在生效，比口头解释有力得多。</li>
+      <li><b>被问「数据是假的吗」</b>：如实说是按真实阈值规则生成的演示数据，然后立刻补一句「生成时做了 6 项自洽性校验，保证分数、等级、标签三者一致」——这反而是加分项，说明你连造数据都是严谨的。</li>
+      <li><b>如果只能讲一个技术亮点</b>：讲「三级筛查 + 分级披露 + 服务端数据范围」这条线。它同时覆盖了业务理解（为什么要分级）、工程规范（fail-closed）、和伦理意识（为什么要脱敏），是信息密度最高的部分。</li>
+      <li><b>被问倒了怎么答</b>：直接承认这一点目前没做到，然后说清「如果要做，我会怎么设计」。比硬编一个错误答案安全得多——评委几乎一定能看出在编。</li>
+      <li><b>别主动踩的坑</b>：不要一上来就讲技术栈；不要用「很智能」「很先进」这类形容词代替具体机制；不要把「调用现成的大模型 API」说成「我们做了 AI 算法」。</li>
+    </ol>
+  </section>
+
+  <footer>
+    心语智护 · 大学生心理健康测评与预警系统　|　答辩问答手册<br>
+    本手册所有数据取自当前生产库实测，所有技术结论可在代码中定位
+  </footer>
+
+</div>
+</body>
+</html>
