@@ -1,0 +1,199 @@
+/**
+ * 设计令牌 + 基础重置。
+ *
+ * 配色定位「治愈系」而非「医疗系统」：主色取偏冷的青绿（镇静、低唤醒），
+ * 点缀色用暖沙色平衡，避免整屏蓝灰带来的压迫感——这是心理类产品的基本考虑，
+ * 也是答辩时可以讲的一句设计意图。
+ *
+ * ⚠️ 风险等级色是**语义色**，不随主题变：CRISIS 永远是最刺眼的红，
+ * 否则辅导员在深色大屏上会漏看。
+ */
+
+:root {
+  /* ── 品牌色 ── */
+  --xy-primary: #2e8b7a;
+  --xy-primary-light: #4aa896;
+  --xy-primary-lighter: #e6f2ef;
+  --xy-primary-dark: #226b5e;
+  --xy-accent: #e8a55c;
+  --xy-accent-light: #fdf2e3;
+
+  /* ── 中性色 ── */
+  --xy-bg: #f4f7f6;
+  --xy-bg-deep: #eaf1ef;
+  --xy-surface: #ffffff;
+  --xy-surface-2: #fafcfb;
+  --xy-border: #e2eae8;
+  --xy-border-strong: #cfdcda;
+
+  /* 页面底色：在纯色之上叠两团极淡的青/暖辉光，给大面积留白加一点温度。
+     保持接近不可见——这不是装饰，是"被温柔托住"的氛围底，不是抢戏的纹理。 */
+  --xy-page-bg:
+    radial-gradient(1100px 420px at 12% -8%, rgba(74, 168, 150, 0.07), transparent 60%),
+    radial-gradient(900px 380px at 92% -8%, rgba(232, 165, 92, 0.06), transparent 60%),
+    var(--xy-bg);
+
+  --xy-text: #1f2a2e;
+  --xy-text-regular: #44535a;
+  --xy-text-muted: #7a8b91;
+  --xy-text-placeholder: #a8b6ba;
+
+  /* ── 氛围色（装饰层专用）──
+     登录页的四季底、辅导员端的流光青蓝都从这里取色。
+     放进令牌而不是写死在组件里，是为了让"氛围"也能被统一调整：
+     想整体降一点饱和，改这一处即可，不必去翻两个组件的 <style>。 */
+  --xy-ambient-1: #40c9c6;
+  --xy-ambient-2: #48b9d0;
+  --xy-ambient-3: #36a8cc;
+  --xy-ambient-4: #42c8c2;
+  --xy-frost: rgba(255, 255, 255, 0.72);
+  --xy-frost-strong: rgba(255, 255, 255, 0.86);
+  --xy-frost-border: rgba(255, 255, 255, 0.66);
+  --xy-blur: saturate(1.35) blur(18px);
+
+  /* 卡片毛玻璃：只给"底下有氛围底"的页面用（学生端、辅导员端）。
+     不设成 .xy-card 的默认值——报告页、打印、以及没有氛围底的页面
+     需要的是实色卡片，半透明会让它们透出页面的白，反而更脏。 */
+  --xy-card-frost: rgba(255, 255, 255, 0.82);
+  --xy-card-frost-blur: saturate(1.2) blur(10px);
+
+  /* ── 语义色（风险等级专用，不参与主题化）── */
+  --xy-risk-none: #52b788;
+  --xy-risk-low: #52b788;
+  --xy-risk-medium: #e9b44c;
+  --xy-risk-high: #e07a5f;
+  --xy-risk-crisis: #c1121f;
+  --xy-risk-none-bg: #eaf7f0;
+  --xy-risk-low-bg: #eaf7f0;
+  --xy-risk-medium-bg: #fdf6e6;
+  --xy-risk-high-bg: #fdeee9;
+  --xy-risk-crisis-bg: #fdeaeb;
+
+  /* ── 圆角与阴影 ──
+     阴影刻意做成"两层"：一层贴近的硬边 + 一层扩散的柔影，
+     让卡片像轻轻浮在页面上，而不是贴着一块灰。 */
+  --xy-radius-sm: 6px;
+  --xy-radius: 12px;
+  --xy-radius-lg: 18px;
+  --xy-shadow-sm: 0 1px 2px rgba(31, 42, 46, 0.05), 0 2px 6px rgba(31, 42, 46, 0.04);
+  --xy-shadow: 0 2px 6px rgba(31, 42, 46, 0.06), 0 8px 24px rgba(31, 42, 46, 0.06);
+  --xy-shadow-lg: 0 6px 20px rgba(31, 42, 46, 0.1), 0 16px 48px rgba(31, 42, 46, 0.1);
+
+  /* ── 间距节奏（4 的倍数）── */
+  --xy-gap-xs: 4px;
+  --xy-gap-sm: 8px;
+  --xy-gap: 16px;
+  --xy-gap-lg: 24px;
+  --xy-gap-xl: 32px;
+
+  --xy-header-height: 60px;
+  --xy-sidebar-width: 208px;
+  --xy-sidebar-width-collapsed: 64px;
+
+  /* ── Element Plus 主题接入 ── */
+  --el-color-primary: #2e8b7a;
+  --el-color-primary-light-3: #4aa896;
+  --el-color-primary-light-5: #7cc0b2;
+  --el-color-primary-light-7: #aed8cf;
+  --el-color-primary-light-8: #c7e4de;
+  --el-color-primary-light-9: #e6f2ef;
+  --el-color-primary-dark-2: #226b5e;
+  --el-border-radius-base: 8px;
+  --el-font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--el-font-family);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--xy-text);
+  background-color: var(--xy-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--xy-primary);
+  text-decoration: none;
+}
+
+/* 键盘可达性：给原生可交互元素一个柔和的焦点环，不误伤鼠标操作。
+   刻意不加在 .el-* 上——Element Plus 自带 focus 样式，双重描边反而脏。 */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--xy-primary-light);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* 滚动条：默认的太宽，在大屏和表格里都会切掉内容 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--xy-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--xy-text-placeholder);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 尊重系统的"减少动效"设置——答题页有大量过渡动画，这里必须让路 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

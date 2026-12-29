@@ -1,0 +1,549 @@
+/**
+ * 全局工具类与 Element Plus 局部微调。
+ *
+ * 只放**跨页面复用**的类。单页专属样式一律写在组件的 <style scoped> 里——
+ * 这个文件一旦变成"什么都往里塞"，改一处样式就要全局回归。
+ */
+
+@import './base.css';
+
+/* ─────────────────────────── 布局工具类 ─────────────────────────── */
+
+.xy-page {
+  padding: var(--xy-gap-lg);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.xy-page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--xy-text);
+  margin-bottom: var(--xy-gap-xs);
+}
+
+.xy-page-desc {
+  font-size: 13px;
+  color: var(--xy-text-muted);
+  margin-bottom: var(--xy-gap-lg);
+}
+
+.xy-card {
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius);
+  box-shadow: var(--xy-shadow-sm);
+  padding: var(--xy-gap-lg);
+}
+
+.xy-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--xy-text);
+  margin-bottom: var(--xy-gap);
+}
+
+.xy-flex {
+  display: flex;
+}
+
+.xy-flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.xy-flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xy-gap-sm {
+  gap: var(--xy-gap-sm);
+}
+
+.xy-gap {
+  gap: var(--xy-gap);
+}
+
+.xy-grow {
+  flex: 1;
+}
+
+.xy-grid {
+  display: grid;
+  gap: var(--xy-gap);
+}
+
+.xy-text-muted {
+  color: var(--xy-text-muted);
+}
+
+.xy-text-sm {
+  font-size: 12px;
+}
+
+.xy-text-lg {
+  font-size: 16px;
+}
+
+.xy-bold {
+  font-weight: 600;
+}
+
+/* ─────────────────── 风险等级语义色（全站唯一来源）─────────────────── */
+
+.xy-risk-NONE {
+  color: var(--xy-risk-none);
+}
+.xy-risk-LOW {
+  color: var(--xy-risk-low);
+}
+.xy-risk-MEDIUM {
+  color: var(--xy-risk-medium);
+}
+.xy-risk-HIGH {
+  color: var(--xy-risk-high);
+}
+.xy-risk-CRISIS {
+  color: var(--xy-risk-crisis);
+}
+
+.xy-risk-bg-NONE {
+  background: var(--xy-risk-none-bg);
+}
+.xy-risk-bg-LOW {
+  background: var(--xy-risk-low-bg);
+}
+.xy-risk-bg-MEDIUM {
+  background: var(--xy-risk-medium-bg);
+}
+.xy-risk-bg-HIGH {
+  background: var(--xy-risk-high-bg);
+}
+.xy-risk-bg-CRISIS {
+  background: var(--xy-risk-crisis-bg);
+}
+
+/* ─────────────────────────── Element Plus 微调 ─────────────────────────── */
+
+/* 卡片默认阴影太重，盖住了页面层次 */
+.el-card {
+  --el-card-border-color: var(--xy-border);
+  border-radius: var(--xy-radius);
+  box-shadow: var(--xy-shadow-sm) !important;
+}
+
+.el-card__header {
+  padding: 14px var(--xy-gap-lg);
+  font-weight: 600;
+  border-bottom: 1px solid var(--xy-border);
+}
+
+/* 表格：去掉外框、加表头底色，让数据本身成为视觉主体 */
+.el-table {
+  --el-table-border-color: var(--xy-border);
+  --el-table-header-bg-color: var(--xy-surface-2);
+  --el-table-header-text-color: var(--xy-text-regular);
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+/* 危险操作与风险标签需要更强的视觉权重，否则高危机工单在密集表格里会淹掉 */
+.el-tag {
+  font-weight: 500;
+}
+
+.el-tag--danger {
+  --el-tag-bg-color: var(--xy-risk-crisis-bg);
+  --el-tag-border-color: #f3c4c8;
+  --el-tag-text-color: var(--xy-risk-crisis);
+}
+
+.el-button {
+  font-weight: 500;
+}
+
+/* 主按钮给一点同色投影，突出它是页面上"该点的那一个" */
+.el-button--primary {
+  box-shadow: 0 2px 6px rgba(46, 139, 122, 0.22);
+}
+
+.el-descriptions__label {
+  color: var(--xy-text-muted) !important;
+  font-weight: 500 !important;
+}
+
+/* 弹窗默认太窄，"填写干预记录"这种要写长文本的场景会很憋屈 */
+.el-dialog {
+  border-radius: var(--xy-radius-lg);
+  box-shadow: var(--xy-shadow-lg);
+}
+
+.el-dialog__body {
+  padding-top: 12px;
+}
+
+.el-form-item__label {
+  font-weight: 500;
+}
+
+/* 空状态默认图标过大，在卡片里会显得空 */
+.el-empty {
+  --el-empty-padding: 32px 0;
+}
+
+.el-empty__image {
+  width: 110px;
+}
+
+/* ─────────────────────────── 动画 ─────────────────────────── */
+
+/**
+ * 动效约定（学生端 / 辅导员端共用这一套，不要各页自己写）。
+ *
+ * 三条原则，写下来是为了让后面加动画的人有据可依：
+ *
+ * 1. **只动 opacity 与 transform**。这两个属性走合成层，不触发重排重绘；
+ *    用 height / padding / top 做入场动画，在低端机或长列表上会明显掉帧。
+ * 2. **每个动效要有信息含义**。"卡片依次淡入"表达的是阅读顺序，
+ *    "数字滚动"表达的是这个值刚刚从数据里来，"圆点呼吸"表达的是
+ *    "这件事还没结束"。没有含义的常驻动画只是噪声——背景一直在转的页面，
+ *    用户盯十分钟就会累。
+ * 3. **一切都要能被 prefers-reduced-motion 关掉**。本文件底部的媒体查询
+ *    会把所有动画压到 0.01ms，所以新动画只要用 CSS animation 写，
+ *    就自动获得这个保障；用 JS 驱动的（比如数字滚动）必须自己判断。
+ */
+
+/* 卡片的入场：只做位移+淡入，不做缩放——缩放会让密集列表看起来在"抖" */
+@keyframes xy-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.xy-fade-up {
+  animation: xy-fade-up 0.32s ease both;
+}
+
+/**
+ * 数字入场的"落定"：轻微从上方压下来。
+ * 配合 JS 的数字滚动一起用——滚动负责"值在变"，它负责"变完了"。
+ */
+@keyframes xy-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.xy-pop {
+  animation: xy-pop 0.36s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+/**
+ * 危机提示的呼吸点。
+ * 用在"有未处理的高危工单"这类**未结束状态**上：
+ * 静态的红色标签会被看习惯，带呼吸的圆点则会持续提示"这里还有事"。
+ * 周期取 1.8s——比心跳略慢，是"待办"的节奏而不是"报警"的节奏。
+ */
+@keyframes xy-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.xy-pulse-dot {
+  animation: xy-pulse-dot 1.8s ease-in-out infinite;
+}
+
+/**
+ * 卡片依次入场。
+ *
+ * 用 `+` 只数**相邻的卡片兄弟**，而不是给每张卡挂一个带索引的 class：
+ * 页面结构变了不用改样式，而且卡片不是第一个子元素时（前面有标题、
+ * 工具栏）依然能正确错峰。
+ *
+ * 误差上限：每次 +70ms；超过第 8 张就不再延后，等用户滚到那里时
+ * 动画早就跑完了，继续叠加只会让长列表的末尾"迟迟不出来"。
+ */
+[data-xy-stagger] > .xy-card,
+[data-xy-stagger] > * > .xy-card {
+  animation: xy-fade-up 0.36s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+[data-xy-stagger] > .xy-card + .xy-card,
+[data-xy-stagger] > * > .xy-card + .xy-card {
+  animation-delay: 0.07s;
+}
+
+[data-xy-stagger] > .xy-card + .xy-card + .xy-card,
+[data-xy-stagger] > * > .xy-card + .xy-card + .xy-card {
+  animation-delay: 0.14s;
+}
+
+[data-xy-stagger] > .xy-card + .xy-card + .xy-card + .xy-card,
+[data-xy-stagger] > * > .xy-card + .xy-card + .xy-card + .xy-card {
+  animation-delay: 0.21s;
+}
+
+[data-xy-stagger] > .xy-card + .xy-card + .xy-card + .xy-card + .xy-card,
+[data-xy-stagger] > * > .xy-card + .xy-card + .xy-card + .xy-card + .xy-card {
+  animation-delay: 0.28s;
+}
+
+/* 危机横幅的呼吸效果：用来抓住注意力，但周期要慢，否则变成干扰 */
+@keyframes xy-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(193, 18, 31, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(193, 18, 31, 0);
+  }
+}
+
+.xy-pulse {
+  animation: xy-pulse 2.4s ease-in-out infinite;
+}
+
+
+@media (max-width: 900px) {
+  .xy-page {
+    padding: var(--xy-gap);
+  }
+}
+
+/**
+ * 手机端（断点与 stores/ui.js 的 MOBILE_BREAKPOINT 同值）。
+ *
+ * 侧边栏在这个宽度下已经变成抽屉、不再占文档流，所以内容区拿到的是**整屏宽度**。
+ * 这里要做的只是把内边距再收一档，并把 1440px 的上限解开——
+ * 上限在手机上永远不生效，留着只会让人误以为还有"桌面版"这回事。
+ *
+ * 卡片网格不在这里改：各页面用的是 `repeat(auto-fit, minmax(Npx, 1fr))`，
+ * minmax 的下界一旦超过可用宽度，auto-fit 会自动塌成单列。
+ * 也就是说，单列布局是布局算法自己给出的，不需要额外写媒体查询。
+ */
+@media (max-width: 860px) {
+  .xy-page {
+    padding: 12px;
+    max-width: none;
+  }
+
+  /* 标题字号在手机上降一档：20px 的中文标题在 390px 屏上占掉近半行宽 */
+  .xy-page-title {
+    font-size: 18px;
+  }
+
+  .xy-page-desc {
+    margin-bottom: var(--xy-gap);
+  }
+
+  /* 卡片内边距收紧，换取更多正文宽度 */
+  .xy-card {
+    padding: var(--xy-gap);
+  }
+
+  /* 触屏下 8px 的滚动条会明显占宽，压缩到 6px 并改成更明显的配色 */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  /**
+   * 宽表格的"还能往右滑"提示。
+   *
+   * 手机端表格是横向滚动的（Element Plus 的 scrollbar 包裹层负责，
+   * 实测 scrollWidth 1200 / 视口 318，可以滑），但触屏上滚动条被隐藏，
+   * 用户看到的是一张"右边被切断"的表格，很容易以为列丢了。
+   *
+   * 最初这里只放了一条右缘渐隐，实际截图看下来**几乎看不出来**——
+   * 卡片是白的，白底上的白色渐变等于没有。改成一个明确的小箭头指示器。
+   *
+   * 两个伪元素都挂在 .el-table 上：
+   *   ::before = 白底圆片（底盘）
+   *   ::after  = 右侧 chevron 箭头
+   * 用同一元素的两个伪元素，就不需要调两套定位参数去对齐。
+   * .el-table 自身是 overflow:hidden + 需要定位上下文，这里补上 relative。
+   *
+   * ⚠️ 位置必须在**表格顶部**，不能放底部。
+   * 第一版放在右下角，截图发现提示器落在表格最后一行附近——
+   * 而手机上的表格通常比屏幕高，用户没滚到底根本看不到这个提示，
+   * 等于白加。挪到表头右侧，一进页面就在视野里。
+   *
+   * ⚠️ pointer-events: none 是必须的：这是提示不是按钮，
+   * 挡住滑动手势会让"能滑"变成"滑不动"。
+   *
+   * ⚠️ 选择器**不能**写成 `.xy-card:has(.el-table) .el-table`。
+   * 早先的版本是那样写的，理由是"表格都在卡片里"。实际并非如此：
+   * 预警看板的表格外面是 `.board__table xy-card`（成立），
+   * 但辅导员工作台、学生名册里的表格直接挂在自己的容器类上；
+   * 更麻烦的是 `:has()` 一旦不匹配，伪元素**不会报错也不会降级**，
+   * 只是提示器静静消失 —— 表现是"有的页面有提示、有的没有"，很难归因。
+   * 所以改成对**所有** .el-table 生效：是横向滚动的表格才需要它，
+   * 而不滚动的表格多一个箭头也无害（下面用 overflow 状态判断更准，
+   * 但 CSS 无法读 scrollWidth，所以这里接受"一律显示"）。
+   */
+  .el-table {
+    position: relative;
+  }
+
+  .el-table::before {
+    content: '';
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--xy-border-strong);
+    box-shadow: 0 2px 6px rgba(31, 42, 46, 0.12);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* 向右的 chevron：正方形只留右、下两条边，再转 -45°。
+     比用渐变拼（会渲染成一条斜杠）可靠，也不需要图标组件。 */
+  .el-table::after {
+    content: '';
+    position: absolute;
+    right: 19px;
+    top: 19px;
+    width: 5px;
+    height: 5px;
+    border-right: 2px solid var(--xy-text-regular);
+    border-bottom: 2px solid var(--xy-text-regular);
+    transform: rotate(-45deg);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /**
+   * 抽屉与弹窗在窄屏必须收窄。
+   *
+   * 全站的抽屉都写死了 `size="620px"` 这类桌面宽度（报告页、预警详情、
+   * 学生详情、科普详情各一处）。在 390px 屏上固定 620px 会**超出视口**，
+   * 表现为"抽屉打开后左侧看不见、内容被截断"。
+   *
+   * 这里统一用 !important 覆盖，而不是去改 5 个组件里的属性值：
+   *   - 组件里的 size 是桌面意图，改小了会让桌面端变窄
+   *   - 逐个改成 :size="drawerSize" 需要在每个组件里重复一段响应式逻辑
+   * Element Plus 的 el-drawer 支持百分比，所以直接用 92vw：
+   * 留 8vw 让底下的页面还露一条边，用户知道"这是浮层，可以关掉"。
+   */
+  .el-drawer.rtl,
+  .el-drawer.ltr {
+    width: 92vw !important;
+    max-width: 560px;
+  }
+
+  /* 弹窗同理。寄存器/详情类的 dialog 宽度普遍在 560~720px */
+  .el-dialog {
+    width: 92vw !important;
+    max-width: 560px;
+  }
+
+  /**
+   * 全局消息提示在窄屏要收窄，并且不要盖住顶栏。
+   *
+   * 默认宽度是 `width: fit-content` + `max-width: calc(100% - 30px)`，
+   * 长文案会横向铺满并压到顶栏的图标上（真机截图里出现过：
+   * "请从测评中心开始一次新的测评"盖住了折叠按钮）。
+   * 这里把宽度收到视口内并下移一点，让它落在顶栏之下。
+   */
+  .el-message {
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 10px 14px;
+  }
+
+  .el-message__content {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* 通知类（右上角卡片）同样收窄 */
+  .el-notification {
+    width: 92vw !important;
+    max-width: 360px;
+  }
+}
+
+/* ─────────────────────────── 打印 ─────────────────────────── */
+
+/**
+ * 报告页要能被打印/另存为 PDF 成一份纸面文件，所以打印时必须把"外壳"摘掉：
+ * 侧边栏、顶栏、按钮、抽屉都是交互件，落到纸上只是噪声。
+ *
+ * 这里必须用 `!important`：布局的样式写在 StudentLayout 的 `<style scoped>` 里，
+ * scoped 会编译成 `.layout[data-v-xxxxxxx]`（两个类选择器），
+ * 优先级高于这里的光板 `.layout`——不加 `!important` 会静默失效，
+ * 表现为"打印出来只有第一屏"。
+ */
+@media print {
+  .sidebar,
+  .app-header,
+  .el-drawer,
+  .el-overlay,
+  .el-message,
+  .el-tooltip__popper {
+    display: none !important;
+  }
+
+  /* 布局是个 100vh + overflow:hidden 的壳：不放开的话只会打出第一屏 */
+  html,
+  body,
+  #app,
+  .layout,
+  .layout__main {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .layout__content {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .xy-page {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  /* 默认不打印背景色，风险标签与命中区间的高亮会整片消失 */
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .xy-card {
+    box-shadow: none !important;
+    border: 1px solid var(--xy-border);
+    break-inside: avoid;
+  }
+}
