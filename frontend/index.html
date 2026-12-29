@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  lang 原来是空的：空 lang 会让浏览器和读屏软件按"未知语言"处理，
+  中文字形选择与断行都可能退化，无障碍检测也会直接报错。
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <!-- ── 站点图标 ──
+         ⚠️ 这几行各有用处，不能只留 favicon.ico：
+           · favicon.ico      桌面浏览器标签页。它内含 16/32/48/64 四个尺寸，
+                              浏览器按场景各取所需；只给一个尺寸的话，
+                              小尺寸是由大图硬缩出来的、发虚。
+           · apple-touch-icon iOS「添加到主屏幕」时的图标，必须 ≥180px，
+                              否则系统会把整个网页截图当图标。
+           · icon-192/512     安卓 Chrome 的 PWA / 主屏幕图标。
+         ⚠️ 图标是从一张 1114×563 的横幅里**裁出心形本体**得到的：
+            原图含「心语智护」四个大字，整张缩到 16×16 只会糊成一团黑。
+            裁切区域 x=470 y=110 size=450（见 docs 里的说明），换图时按同样比例裁。
+
+         ⚠️ `?v=3` 是**缓存破坏参数**，不要随手删：
+            浏览器对 favicon 的缓存极其顽固 —— 实测换了图标、普通刷新（F5）
+            之后标签页仍然显示旧图标，用户会以为"改失败了"。
+            带版本号能让浏览器把它当新资源重新拉取。
+            换图标时把这个数字 +1 即可（不需要清缓存指导）。 -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="apple-touch-icon" sizes="192x192" href="/apple-touch-icon.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3">
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=3">
+    <!-- 移动端浏览器地址栏配色：与主题绿一致，避免默认的灰色 -->
+    <meta name="theme-color" content="#2e8b7a">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--
+      ⚠️ 这个标题只在 JS 加载前可见。路由守卫（src/router/index.js 的 afterEach）
+      会在首次导航后把它改成「页面名 · 心语智护」，所以它必须与守卫里那个
+      硬编码的 base 保持一致，否则会闪一下错的标题。
+
+      注意：.env 里的 VITE_APP_TITLE **没有被任何代码读取**，改它对标题没有影响
+      —— 标题的真实来源是 router/index.js，改标题请改那里。
+    -->
+    <title>心语智护</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
