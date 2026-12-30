@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -48,10 +48,12 @@ const apiProxy = {
  * 保留 VITE_USE_MOCK 这条**显式**覆盖：如果确实要构建一个走 mock 的产物
  * （例如离线演示），`VITE_USE_MOCK=true npm run build` 可以通过命令行显式打开。
  */
-function resolveUseMock(mode) {
-  // 命令行显式指定时以它为准（此时 process.env 一定有值，因为是 shell 传进来的）
+function resolveUseMock(mode, envMock) {
+  // 优先级：命令行显式指定 > .env 文件里的 VITE_USE_MOCK > 按构建模式
   if (process.env.VITE_USE_MOCK === 'true') return true
   if (process.env.VITE_USE_MOCK === 'false') return false
+  if (envMock === 'true') return true
+  if (envMock === 'false') return false
   // 否则按构建模式：只有开发模式才带 mock
   return mode === 'development'
 }
@@ -86,7 +88,8 @@ const demoAliasOf = () =>
   fileURLToPath(new URL('./src/mock/data/demoAccounts.js', import.meta.url))
 
 export default defineConfig(({ mode }) => {
-  const useMock = resolveUseMock(mode)
+  const env = loadEnv(mode, process.cwd(), '')
+  const useMock = resolveUseMock(mode, env.VITE_USE_MOCK)
 
   return {
     plugins: [vue()],

@@ -223,15 +223,6 @@ const planReasons = computed(() => {
 /** 标题右侧那句"依据什么推的"，直接取后端 basis 的第一条 */
 const agentBasisText = computed(() => agentPlans.value?.basis?.[0] || '')
 
-/** 首页展示用的方案列表：智能体返回了就用它，否则用 dashboard 带出来的 */
-watch(
-  () => data.value?.plans,
-  (v) => {
-    if (!agentPlans.value?.items?.length) displayPlans.value = v || []
-  },
-  { immediate: true }
-)
-
 /**
  * 复测冷却状态。失败时保持 null —— 前端不该因为一个状态接口失败而拦住学生，
  * 真正的闸门在服务端 /assessment/start。
@@ -321,6 +312,16 @@ const moreError = ref('')
 const agentLoading = ref(false)
 const agentPlans = ref(null)
 const displayPlans = ref([])
+
+/** 首页展示用的方案列表：智能体返回了就用它，否则用 dashboard 带出来的 */
+watch(
+  () => data.value?.plans,
+  (v) => {
+    if (!agentPlans.value?.items?.length) displayPlans.value = v || []
+  },
+  { immediate: true }
+)
+
 
 async function openMorePlans() {
   moreVisible.value = true

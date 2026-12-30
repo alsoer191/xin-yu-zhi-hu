@@ -238,6 +238,7 @@ function checkValidity(level, { sense, consistency, choices }) {
 }
 
 // ─────────────────────────── 测评 / 题包 ───────────────────────────
+/**
  * 把一条已落库的记录（assessment_record 的一行）还原成"这一级交过什么"。
  *
  * 回查历史会话时内存里没有当时的作答明细，只能从记录行的 dimension_scores 还原。
