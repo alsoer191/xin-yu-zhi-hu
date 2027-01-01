@@ -33,8 +33,7 @@
 ### 2. 后端配置
 
 - 复制 `src/main/resources/application-local-example.yml` 为同目录下的 `application-local.yml`
-- 在 `application-local.yml` 中填写本地数据库密码、JWT 密钥（≥32 字节）、DeepSeek API Key
-- `application-local.yml` 已写入 `.gitignore`，不会上传到仓库；也可以改用环境变量 `DB_PASSWORD`、`JWT_SECRET`、`DEEPSEEK_API_KEY` 注入
+- 在 `application-local.yml` 中填写本地数据库密码、JWT 密钥（≥32 字节）、DeepSeek API Key；也可以改用环境变量 `DB_PASSWORD`、`JWT_SECRET`、`DEEPSEEK_API_KEY` 注入
 - 用 IDEA 打开项目根目录，确认 JDK 为 17，运行 `XinyuZhiHuBackendApplication`（端口 8080）
 
 ### 3. 前端
